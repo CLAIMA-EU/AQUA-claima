@@ -15,11 +15,10 @@ before editing collections or the analysis config. The name "project" is provisi
 
 | Path | Content |
 |---|---|
-| `aqua/claima/__init__.py` | `get_install_dirs()`: the plugin contract (`config`, `flat`, `templates`, `files`) |
+| `aqua/claima/__init__.py` | `get_install_dirs()`: the plugin contract (`project`, `exclusive`, `shared`) |
 | `aqua/claima/config/analysis/` | `config.aqua-analysis.yaml` and `claima-experiment-kind.yaml`, installed in `~/.aqua/analysis/claima` |
 | `aqua/claima/config/collections/{jinja,legacy}/<collection>/` | Collection configs, installed in `~/.aqua/collections/claima` |
-| `aqua/claima/config/tools/` | Tool static files, installed in `~/.aqua/tools/claima` |
-| `aqua/claima/config/grids/` | Extra files merged one by one into the flat `~/.aqua/grids`: names must not collide with core's (prefix `claima-`) |
+| `aqua/claima/config/grids/` | The claima layer of the grids, installed in `~/.aqua/grids/claima` and read while claima is active: an entry also defined in core or custom is an error (prefix `claima-`) |
 | `tests/` | Contract, install and analysis dry-run tests (marker `claima`) |
 
 ## Rules

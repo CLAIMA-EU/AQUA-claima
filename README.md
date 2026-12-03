@@ -3,12 +3,13 @@
 AQUA configuration for the CLAIMA project.
 
 `aqua-claima` is an [aqua-core](https://github.com/DestinE-Climate-DT/AQUA) **project**: a plugin package that ships
-the CLAIMA configuration (analysis, collections, tools and extra grids) and runs the tools of
+the CLAIMA configuration (analysis, collections and extra grids) and runs the tools of
 [aqua-diagnostics](https://github.com/DestinE-Climate-DT/AQUA-diagnostics). It is registered through the `aqua.plugins`
-entry point `claima` (plugin contract v2). The name "project" is provisional in aqua-core.
+entry point `claima` (plugin contract v2).
 
-At install time aqua-core copies (or links, in editable mode) the `analysis`, `collections` and `tools` folders into
-`~/.aqua/<folder>/claima`, and merges the files in `grids` into the flat `~/.aqua/grids`.
+At install time aqua-core copies (or links, in editable mode) the `analysis`, `collections` and `grids` folders into
+`~/.aqua/<folder>/claima`. The claima grids are read next to the `core` and `custom` layers of `~/.aqua/grids`
+while claima is the active project.
 
 ## Install
 
@@ -17,7 +18,7 @@ Work in progress: requires aqua-core 1.3.0 and aqua-diagnostics 0.27.0 (not rele
 ```bash
 mamba env create -f environment.yml          # or environment-dev.yml, with ../AQUA and ../AQUA-diagnostics
 aqua install <machine>                       # aqua-core and the diagnostics project (-c: aqua-core only)
-aqua project install claima                  # add claima and make it the active project (-e <path>: editable)
+aqua project add claima                  # add claima and make it the active project (-e <path>: editable)
 aqua project set claima                      # switch back to claima later, e.g. after `aqua project set diagnostics`
 aqua analysis -p claima -c <catalog> -m <model> -e <exp> -s <source>
 ```

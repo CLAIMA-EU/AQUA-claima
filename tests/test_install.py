@@ -7,7 +7,7 @@ import sys
 import pytest
 from conftest import CONFIG_ROOT, PROJECT
 
-from aqua.core.util import dump_yaml, load_yaml
+from aqua.core.util import dump_yaml, load_yaml, to_list
 
 try:
     from aqua.core.configurer.context import PROJECT_FOLDERS, PROJECT_KEY
@@ -40,18 +40,19 @@ def aqua(monkeypatch, tmp_path):
 def _install(aqua):
     """aqua-core configuration only, then claima as a project."""
     aqua("install", "github", "--core")
-    aqua("project", "install", PROJECT)
+    aqua("project", "add", PROJECT)
 
 
 def _active_project(configdir):
-    return load_yaml(os.path.join(configdir, "config-aqua.yaml")).get(PROJECT_KEY)
+    """The active project: the first of the project list (a single project is written as a plain name)."""
+    return (to_list(load_yaml(os.path.join(configdir, "config-aqua.yaml")).get(PROJECT_KEY)) or [None])[0]
 
 
 @pytest.mark.parametrize("editable", [False, True], ids=["standard", "editable"])
 def test_install_layout(aqua, editable):
-    """`aqua project install claima [-e path]` creates the nested project folders and selects claima."""
+    """`aqua project add claima [-e path]` creates the nested project folders and selects claima."""
     aqua("install", "github", "--core")
-    aqua("project", "install", PROJECT, *(["-e", REPO_ROOT] if editable else []))
+    aqua("project", "add", PROJECT, *(["-e", REPO_ROOT] if editable else []))
 
     for folder in PROJECT_FOLDERS:
         target = os.path.join(aqua.configdir, folder, PROJECT)
@@ -63,15 +64,18 @@ def test_install_layout(aqua, editable):
     assert not os.path.exists(os.path.join(aqua.configdir, "catgen", PROJECT)), "catgen is not project-scoped"
     assert _active_project(aqua.configdir) == PROJECT
 
-    grid = os.path.join(aqua.configdir, "grids", "claima-example.yaml")
-    assert os.path.isfile(grid)
-    assert os.path.islink(grid) == editable
+    # the claima layer of the grids, linked as a whole folder in editable mode
+    grids = os.path.join(aqua.configdir, "grids", PROJECT)
+    assert os.path.isfile(os.path.join(grids, "claima-example.yaml"))
+    assert os.path.islink(grids) == editable
 
 
 def test_project_set_list_uninstall(aqua, capsys):
     _install(aqua)
     configfile = os.path.join(aqua.configdir, "config-aqua.yaml")
-    dump_yaml(configfile, {**load_yaml(configfile), PROJECT_KEY: "diagnostics"})  # pretend another project is active
+    # pretend another installed project is active: the first of the project list
+    dump_yaml(configfile, {**load_yaml(configfile), PROJECT_KEY: ["diagnostics", PROJECT]})
+    os.makedirs(os.path.join(aqua.configdir, "analysis", "diagnostics"))
     assert _active_project(aqua.configdir) != PROJECT
 
     aqua("project", "set", PROJECT)
@@ -79,7 +83,7 @@ def test_project_set_list_uninstall(aqua, capsys):
 
     capsys.readouterr()
     aqua("list")
-    assert f"* {PROJECT} (standard" in capsys.readouterr().out
+    assert f"\t - {PROJECT} (standard" in capsys.readouterr().out
 
     aqua("uninstall")
     assert not os.path.exists(aqua.configdir)
@@ -96,10 +100,12 @@ def test_project_update_remove(aqua):
 
     aqua("project", "update", PROJECT)
     assert "modified" not in load_yaml(shipped)
-    assert os.path.isfile(user_file)
+    # an update replaces the installed folders: a file written there by hand is removed (with a warning)
+    assert not os.path.exists(user_file)
 
     aqua("project", "remove", PROJECT)
     for folder in PROJECT_FOLDERS:
         assert not os.path.exists(os.path.join(aqua.configdir, folder, PROJECT))
-    assert not os.path.exists(os.path.join(aqua.configdir, "grids", "claima-example.yaml"))
+    assert not os.path.exists(os.path.join(aqua.configdir, "grids", PROJECT))
+    assert os.path.isdir(os.path.join(aqua.configdir, "grids", "core"))
     assert _active_project(aqua.configdir) != PROJECT

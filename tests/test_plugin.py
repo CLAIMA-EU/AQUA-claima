@@ -11,7 +11,7 @@ pytestmark = pytest.mark.claima
 
 CONFIG_ROOT = Path(aqua.claima.__file__).parent / "config"
 
-EXPECTED = {"contract": 2, "config": ["analysis", "collections", "tools"], "flat": [], "templates": [], "files": ["grids"]}
+EXPECTED = {"contract": 2, "project": ["analysis", "collections", "grids"]}
 
 
 @pytest.fixture
@@ -53,8 +53,8 @@ def test_old_core_rejected(monkeypatch):
 
 def test_listed_dirs_exist(recent_core):
     dirs = get_install_dirs()
-    for key in ("config", "flat", "templates", "files"):
-        for name in dirs[key]:
+    for key in ("project", "exclusive", "shared"):
+        for name in dirs.get(key, []):
             path = CONFIG_ROOT / name
             assert path.is_dir(), f"{key}: {path} missing"
             assert any(path.iterdir()), f"{key}: {path} is empty"

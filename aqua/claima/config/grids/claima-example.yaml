@@ -1,6 +1,6 @@
 # Example CLAIMA grid, used to test the aqua-core plugin contract v2:
-# this file is copied as is into the flat ~/.aqua/grids folder.
-# The grid name is prefixed with "claima-" so it cannot collide with core grids.
+# this file is installed in ~/.aqua/grids/claima, read while claima is the active project.
+# The grid name is prefixed with "claima-": an entry defined also in core or custom is an error.
 
 grids:
   claima-example-r100:
