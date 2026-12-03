@@ -58,7 +58,6 @@ jobs:
       enable-coverage: ${{ github.event.pull_request.user.login != 'dependabot[bot]' }}
       install-mode: ${{ inputs.install_mode || 'cross-check' }}
       # layered-config: aqua-core PR 3447 (grids in layers) on the project-support stack; switch to project-support once it is merged there
-      # switch to project-support once both are merged there
       aqua-core-ref: ${{ inputs.aqua_core_ref || 'layered-config' }}
       aqua-diagnostics-ref: ${{ inputs.aqua_diagnostics_ref || 'project-support' }}
       # setup-aqua of AQUA main still uses the removed `aqua add`: take the composite actions from the same core ref
