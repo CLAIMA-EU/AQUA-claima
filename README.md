@@ -13,7 +13,7 @@ while claima is the active project.
 
 ## Install
 
-Work in progress: requires aqua-core 1.3.0 and aqua-diagnostics 0.27.0 (not released yet).
+Requires aqua-core 1.3.0 and aqua-diagnostics 0.28.0. aqua-claima is not on PyPI or conda-forge yet: install it from a clone.
 
 ```bash
 mamba env create -f environment.yml          # or environment-dev.yml, with ../AQUA and ../AQUA-diagnostics
