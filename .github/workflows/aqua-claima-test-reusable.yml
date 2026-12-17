@@ -237,11 +237,12 @@ jobs:
       - name: Install aqua-core and aqua-diagnostics from the checked-out refs (cross-check mode)
         if: ${{ inputs.install-mode == 'cross-check' }}
         # Replaces the released aqua-core (conda-forge) and aqua-diagnostics (PyPI) installed by environment.yml.
-        # Both released packages are uninstalled first: they share aqua/__init__.py, so uninstalling aqua-core after
-        # installing aqua-core (editable) removes the __init__.py of aqua-diagnostics and leaves 'aqua' without it
-        # (ImportError: cannot import name 'GridBuilder' from 'aqua' (unknown location))
+        # The uninstall leaves site-packages/aqua behind (at least its __pycache__): without an __init__.py it is a
+        # namespace package, found before the editable installs, so 'from aqua import GridBuilder' fails
+        # (ImportError: cannot import name 'GridBuilder' from 'aqua' (unknown location)). It is removed.
         run: |
           python -m pip uninstall -y aqua-core aqua-diagnostics
+          rm -rf "$(python -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])')/aqua"
           python -m pip install -e "${GITHUB_WORKSPACE}/AQUA[fdb]"
           python -m pip install -e "${GITHUB_WORKSPACE}/AQUA-diagnostics"
 
