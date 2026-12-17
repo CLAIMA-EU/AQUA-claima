@@ -1,9 +1,7 @@
 name: AQUA-claima tests
 # Adapted from aqua-diagnostics.yml. Runs on PRs labelled 'run tests', 'ready for review' or 'ready to merge',
 # on Dependabot PRs, on push to main, or manually (with a chosen install mode and refs).
-# Until aqua-core 1.3.0 and aqua-diagnostics 0.27.0 are released, the default mode is 'cross-check':
-# aqua-core and aqua-diagnostics are installed from their project-support stack branches.
-# TODO: switch the default to 'local' after the release (WP6 of DestinE-Climate-DT/AQUA#3278).
+# The default mode is 'local' (conda-linux-64.lock); the manual run can also use 'cross-check' with chosen refs.
 
 on:
   push:
@@ -15,19 +13,19 @@ on:
   workflow_dispatch:
     inputs:
       install_mode:
-        description: 'Install mode: local, cross-check or pypi'
+        description: 'Install mode: local, environment, cross-check, release or pypi'
         required: false
-        default: 'cross-check'
+        default: 'local'
         type: string
       aqua_core_ref:
         description: 'aqua-core branch/tag/commit to test against (cross-check mode)'
         required: false
-        default: 'layered-config'
+        default: 'main'
         type: string
       aqua_diagnostics_ref:
         description: 'aqua-diagnostics branch/tag/commit to test against (cross-check mode)'
         required: false
-        default: 'project-support'
+        default: 'main'
         type: string
 
 permissions:
@@ -56,12 +54,11 @@ jobs:
       python-version: '3.14'
       pytest-markers: 'claima'
       enable-coverage: ${{ github.event.pull_request.user.login != 'dependabot[bot]' }}
-      install-mode: ${{ inputs.install_mode || 'cross-check' }}
-      # layered-config: aqua-core PR 3447 (grids in layers) on the project-support stack; switch to project-support once it is merged there
-      aqua-core-ref: ${{ inputs.aqua_core_ref || 'layered-config' }}
-      aqua-diagnostics-ref: ${{ inputs.aqua_diagnostics_ref || 'project-support' }}
-      # setup-aqua of AQUA main still uses the removed `aqua add`: take the composite actions from the same core ref
-      aqua-actions-ref: ${{ inputs.aqua_core_ref || 'layered-config' }}
+      install-mode: ${{ inputs.install_mode || 'local' }}
+      aqua-core-ref: ${{ inputs.aqua_core_ref || 'main' }}
+      aqua-diagnostics-ref: ${{ inputs.aqua_diagnostics_ref || 'main' }}
+      # composite CI actions: from the tested aqua-core ref in cross-check mode, from main otherwise
+      aqua-actions-ref: ${{ inputs.install_mode == 'cross-check' && (inputs.aqua_core_ref || 'main') || 'main' }}
       test-data-source: 'auto'
     secrets:
       AQUA_GITHUB_PAT: ${{ secrets.AQUA_GITHUB_PAT }}

@@ -56,10 +56,10 @@ jobs:
 
       - name: Relock
         shell: bash -l {0}
-        # --filter-extras: solve only the requested extras, as in aqua-core.
-        # pyproject.toml first: the last file wins, so the explicit aqua-core in environment.yml overrides pyproject.toml
+        # environment.yml alone: pyproject.toml would add aqua-diagnostics as a conda package, which does not exist, and
+        # conda-lock cannot lock '-e .[tests]', so the tests extra is listed in environment.yml
         run: |
-          conda-lock lock --file pyproject.toml --file environment.yml -p linux-64 -k explicit -e tests --filter-extras
+          conda-lock lock --file environment.yml -p linux-64 -k explicit
 
       - name: Open PR
         uses: peter-evans/create-pull-request@v8
