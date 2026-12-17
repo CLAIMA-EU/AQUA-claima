@@ -151,12 +151,14 @@ jobs:
           sparse-checkout: .github/actions
           sparse-checkout-cone-mode: false
 
-      - name: Checkout DVC repo
-        uses: actions/checkout@v7
-        with:
-          repository: DestinE-Climate-DT/aqua-dvc
-          path: aqua-dvc
-          token: ${{ secrets.AQUA_DVC_PAT }}
+      # The claima tests are data-free: the DVC checkout and the test data are disabled but kept ready
+      # (secrets AQUA_DVC_PAT, AQUA_DVC_PEM, AWS_*), to enable together with 'Set up test data' when a test needs data.
+      # - name: Checkout DVC repo
+      #   uses: actions/checkout@v7
+      #   with:
+      #     repository: DestinE-Climate-DT/aqua-dvc
+      #     path: aqua-dvc
+      #     token: ${{ secrets.AQUA_DVC_PAT }}
 
       # ========================================
       # 2. INSTALL SYSTEM DEPENDENCIES
@@ -258,15 +260,16 @@ jobs:
       # ========================================
       # 5. SETUP TEST DATA AND AQUA
       # ========================================
-      - name: Set up test data
-        uses: ./aqua-ci/.github/actions/setup-test-data
-        with:
-          data-source: ${{ inputs.test-data-source }}
-          dvc-repository-path: aqua-dvc
-          test-data-path: AQUA-claima/AQUA_tests
-          dvc-pem: ${{ secrets.AQUA_DVC_PEM }}
-          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      # Disabled with the DVC checkout above: the claima tests do not read test data
+      # - name: Set up test data
+      #   uses: ./aqua-ci/.github/actions/setup-test-data
+      #   with:
+      #     data-source: ${{ inputs.test-data-source }}
+      #     dvc-repository-path: aqua-dvc
+      #     test-data-path: AQUA-claima/AQUA_tests
+      #     dvc-pem: ${{ secrets.AQUA_DVC_PEM }}
+      #     aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      #     aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
 
       - name: Set up AQUA configuration
         uses: ./aqua-ci/.github/actions/setup-aqua
