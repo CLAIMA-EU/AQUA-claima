@@ -14,3 +14,4 @@ All notable changes to aqua-claima are documented here.
 - Nightly workflow (`environment` and `cross-check` against aqua-core and aqua-diagnostics `main`) and release workflow (wheel check and non-editable install, platform x Python matrix), with failure issues
 - Cross-check workflow on the `cross-check` label or manually, against chosen aqua-core and aqua-diagnostics refs
 - DVC checkout and test data steps commented out in the test runner (the tests are data-free), kept ready for later
+- Coverage disabled in the PR tests until a `CODECOV_TOKEN` is set

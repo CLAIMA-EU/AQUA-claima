@@ -53,7 +53,7 @@ jobs:
     with:
       python-version: '3.14'
       pytest-markers: 'claima'
-      enable-coverage: ${{ github.event.pull_request.user.login != 'dependabot[bot]' }}
+      enable-coverage: false  # no CODECOV_TOKEN: the upload fails (tokenless)
       install-mode: ${{ inputs.install_mode || 'local' }}
       aqua-core-ref: ${{ inputs.aqua_core_ref || 'main' }}
       aqua-diagnostics-ref: ${{ inputs.aqua_diagnostics_ref || 'main' }}
