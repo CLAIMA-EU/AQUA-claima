@@ -16,7 +16,6 @@ actions of aqua-core (`setup-test-data`, `setup-aqua`, `pytest-reports`).
 | `aqua-claima-cross-check.yml` | PR with the `cross-check` label (at every push), manual with chosen refs | `cross-check`: aqua-core and aqua-diagnostics from git refs, default `main` |
 | `aqua-claima-nightly.yml` | every night, manual, PR with the `nightly` label | `environment` and `cross-check` (aqua-core and aqua-diagnostics `main`), Linux and macOS; opens an issue on failure |
 | `aqua-claima-release.yml` | every Monday, manual, PR with the `release` label | wheel build and content check, then `release` on Linux and macOS, Python 3.12 to 3.14; opens an issue on failure |
-| `aqua-claima-pypi.yml` | manual (scheduled once aqua-claima is on PyPI) | `pypi` |
 | `aqua-claima-ruff.yml` | every push | - |
 | `conda-relock.yml` | every Tuesday, PR with the `conda-lock` label, manual | - |
 
@@ -26,7 +25,6 @@ Install modes:
 - `environment`: `environment.yml` without the lock file (released aqua-core and aqua-diagnostics).
 - `cross-check`: `environment.yml`, then aqua-core and aqua-diagnostics from git refs (workflow inputs).
 - `release`: `environment-pypi.yml`, then `pip install ".[tests]"` of the checkout (not editable), as a user installing from source.
-- `pypi`: `environment-pypi.yml` plus `aqua-claima[tests]` from PyPI, tested against its release tag.
 
 The workflows need these repository secrets: `AQUA_GITHUB_PAT`, `AQUA_DVC_PAT`, `AQUA_DVC_PEM`,
 `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `POLYTOPE_KEY`, `CODECOV_TOKEN` (optional).

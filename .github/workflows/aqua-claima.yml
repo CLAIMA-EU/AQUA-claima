@@ -13,7 +13,7 @@ on:
   workflow_dispatch:
     inputs:
       install_mode:
-        description: 'Install mode: local, environment, cross-check, release or pypi'
+        description: 'Install mode: local, environment, cross-check or release'
         required: false
         default: 'local'
         type: string

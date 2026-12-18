@@ -1,5 +1,5 @@
 name: AQUA-claima release
-# What a user gets when installing aqua-claima from a clone, until it is on PyPI (aqua-claima-pypi.yml then takes over):
+# What a user gets when installing aqua-claima from a clone:
 # - package: the sdist and the wheel build, pass twine and ship every configuration file of the plugin;
 # - tests: platform x Python matrix starting from environment-pypi.yml (released aqua-core from conda-forge),
 #   installing the released aqua-diagnostics from PyPI and the checkout with a plain (not editable) pip install.
