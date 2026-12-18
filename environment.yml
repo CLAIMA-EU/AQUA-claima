@@ -27,11 +27,8 @@ dependencies:
     # keep in sync with pyproject.toml
     - pytest<9.2
     - pytest-cov
-    - pytest-mock
     - pytest-xdist
     - pytest-timeout
     - coverage
-    - dvc>3.60.0
-    - dvc-s3
     # pip install -e of AQUA-claima itself (not locked: installed on top of the lock file)
     - -e .[tests]

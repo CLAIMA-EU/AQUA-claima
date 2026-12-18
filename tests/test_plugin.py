@@ -26,8 +26,8 @@ def test_namespace():
 
 def test_namespace_diagnostics():
     """aqua.claima, aqua.core and aqua.diagnostics are importable in one process."""
-    diagnostics = pytest.importorskip("aqua.diagnostics", reason="aqua-diagnostics is not installed")
     import aqua.core
+    import aqua.diagnostics as diagnostics
 
     assert diagnostics.__version__ and aqua.core.__version__ and aqua.claima.__version__
 

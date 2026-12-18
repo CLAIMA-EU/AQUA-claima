@@ -43,10 +43,10 @@ jobs:
           # one file per project folder listed by get_install_dirs(), and the version module
           for f in claima/config/analysis/config.aqua-analysis.yaml \
                    claima/config/collections/jinja/atmosphere2d/config-atmosphere2d-era5.j2 \
-                   claima/config/grids/claima-example.yaml \
                    claima/version.py; do
             unzip -l "$WHEEL" | grep -q "aqua/$f" || { echo "::error::$f missing from the wheel"; exit 1; }
           done
+          unzip -l "$WHEEL" | grep -q "aqua/claima/config/grids/.*\.yaml" || { echo "::error::no grid in the wheel"; exit 1; }
 
   aqua-claima-release-tests:
     # Same condition as above: non-PR events always run, PRs only with the 'release' label

@@ -33,12 +33,9 @@ dependencies = [
 tests = [
     "pytest<9.2",  # as aqua-diagnostics: pytest 9.2 breaks xdist 3.8 loadgroup
     "pytest-cov",
-    "pytest-mock",
     "pytest-xdist",
     "pytest-timeout",
     "coverage",
-    "dvc>3.60.0",
-    "dvc-s3"
 ]
 style = [
     "pre-commit",

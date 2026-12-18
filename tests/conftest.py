@@ -6,6 +6,7 @@ from unittest.mock import patch
 import pytest
 
 import aqua.claima
+import aqua.diagnostics
 
 PROJECT = "claima"
 CONFIG_ROOT = os.path.join(os.path.dirname(aqua.claima.__file__), "config")
@@ -15,11 +16,7 @@ COLLECTIONS_DIR = os.path.join(CONFIG_ROOT, "collections")
 
 
 def diagnostics_path():
-    """Install path of aqua.diagnostics, or None if aqua-diagnostics is not installed."""
-    try:
-        import aqua.diagnostics
-    except ImportError:
-        return None
+    """Install path of aqua.diagnostics."""
     return os.path.dirname(aqua.diagnostics.__file__)
 
 

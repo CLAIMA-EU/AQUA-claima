@@ -71,8 +71,6 @@ def test_analysis_run_groups_and_cli_aliases():
 
 def test_cli_scripts_exist():
     path = diagnostics_path()
-    if path is None:
-        pytest.skip("aqua-diagnostics is not installed")
     cli = load_yaml(ANALYSIS_CONFIG)["cli"]
     missing = {alias: script for alias, script in cli.items() if not os.path.isfile(os.path.join(path, script))}
     assert not missing, f"cli aliases point to missing aqua-diagnostics scripts: {missing}"

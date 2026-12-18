@@ -25,7 +25,6 @@ Please apply the "run tests" label if you want to trigger CI tests.
  - [ ] Tests are included if a new feature is included.
  - [ ] Documentation is included if a new feature is included.
  - [ ] Changelog is updated.
- - [ ] Notebooks which requires changes are updated.
  - [ ] If new dependencies are added, update `environment.yml`, `environment-pypi.yml` and `pyproject.toml`. Also run the `conda-relock` action and if tests passes in the new PR and merge it into this one.
- - [ ] If changes impact aqua-diagnostics, run Cross check tests for AQUA-diagnostics [AQUA-diagnostics cross-check workflow](https://github.com/DestinE-Climate-DT/AQUA-diagnostics/actions/workflows/aqua-diagnostics-cross-check.yml)
+ - [ ] If the change depends on unreleased aqua-core or aqua-diagnostics, apply the "cross-check" label.
  

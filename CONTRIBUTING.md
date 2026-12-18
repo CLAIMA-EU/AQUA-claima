@@ -26,8 +26,8 @@ Install modes:
 - `cross-check`: `environment.yml`, then aqua-core and aqua-diagnostics from git refs (workflow inputs).
 - `release`: `environment-pypi.yml`, then `pip install ".[tests]"` of the checkout (not editable), as a user installing from source.
 
-The workflows need these repository secrets: `AQUA_GITHUB_PAT`, `AQUA_DVC_PAT`, `AQUA_DVC_PEM`,
-`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `POLYTOPE_KEY`, `CODECOV_TOKEN` (optional).
+The workflows need the repository secret `AQUA_GITHUB_PAT` and optionally `CODECOV_TOKEN`. The test data (DVC, AWS) and
+catalog (Polytope) steps are commented out in the test runner: the tests are data-free.
 
 ## Coding style
 
