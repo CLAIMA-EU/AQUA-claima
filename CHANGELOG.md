@@ -15,3 +15,4 @@ All notable changes to aqua-claima are documented here.
 - DVC checkout and test data steps commented out in the test runner (the tests are data-free), kept ready for later
 - Coverage disabled in the PR tests until a `CODECOV_TOKEN` is set
 - CI on plain Linux runners (no FDB container: the conda environment and lock file provide the libraries) and simpler issue templates (#2)
+- Test data, DVC, catalog and Polytope steps, secrets and inputs of the CI commented out (the tests are data-free), kept ready for later (#2)

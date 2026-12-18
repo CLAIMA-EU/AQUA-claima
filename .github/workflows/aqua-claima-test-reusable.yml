@@ -55,11 +55,11 @@ on:
         required: false
         type: string
         default: 'main'
-      test-data-source:
-        description: 'Test data source: "dvc" (DVC only), "http" (wget only), or "auto" (DVC with HTTP fallback)'
-        required: false
-        type: string
-        default: 'auto'
+      # test-data-source:
+        # description: 'Test data source: "dvc" (DVC only), "http" (wget only), or "auto" (DVC with HTTP fallback)'
+        # required: false
+        # type: string
+        # default: 'auto'
       aqua-actions-ref:
         description: 'aqua-core repository ref containing the composite CI actions'
         required: false
@@ -68,16 +68,16 @@ on:
     secrets:
       AQUA_GITHUB_PAT:
         required: true
-      AQUA_DVC_PAT:
-        required: true
-      AQUA_DVC_PEM:
-        required: true
-      AWS_ACCESS_KEY_ID:
-        required: true
-      AWS_SECRET_ACCESS_KEY:
-        required: true
-      POLYTOPE_KEY:
-        required: true
+      # AQUA_DVC_PAT:
+      #   required: true
+      # AQUA_DVC_PEM:
+      #   required: true
+      # AWS_ACCESS_KEY_ID:
+      #   required: true
+      # AWS_SECRET_ACCESS_KEY:
+      #   required: true
+      # POLYTOPE_KEY:
+      #   required: true
       CODECOV_TOKEN:
         required: false
 
@@ -99,7 +99,7 @@ jobs:
       cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
     env:
-      GRID_DEFINITION_PATH: /tmp
+      # GRID_DEFINITION_PATH: /tmp
       GITHUB_TOKEN: ${{ secrets.AQUA_GITHUB_PAT || github.token }}
       ARTIFACT_SUFFIX: ${{ inputs.install-mode }}-${{ inputs.platform }}-py${{ inputs.python-version }}
 
@@ -152,10 +152,11 @@ jobs:
       # ========================================
       # 2. INSTALL SYSTEM DEPENDENCIES
       # ========================================
-      # Linux: plain ubuntu runner, everything else (eccodes, CDO, ...) comes from the conda environment or lock file
-      - name: Install system dependencies (macOS)
-        if: ${{ runner.os == 'macOS' }}
-        run: brew install wget cdo
+      # Linux: plain ubuntu runner, everything else (eccodes, CDO, ...) comes from the conda environment or lock file.
+      # Disabled with the test data (the tests are data-free), kept ready for later:
+      # - name: Install system dependencies (macOS)
+      #   if: ${{ runner.os == 'macOS' }}
+      #   run: brew install wget cdo
 
       # ========================================
       # 3. SETUP PYTHON ENVIRONMENT
@@ -263,12 +264,13 @@ jobs:
       #     aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
       #     aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
 
-      - name: Set up AQUA configuration
-        uses: ./aqua-ci/.github/actions/setup-aqua
-        with:
-          catalogs: |
-            ci
-          polytope-key: ${{ secrets.POLYTOPE_KEY }}
+      # Disabled as well: the tests build their own temporary ~/.aqua
+      # - name: Set up AQUA configuration
+      #   uses: ./aqua-ci/.github/actions/setup-aqua
+      #   with:
+      #     catalogs: |
+      #       ci
+      #     polytope-key: ${{ secrets.POLYTOPE_KEY }}
 
       # ========================================
       # 6. VERIFY INSTALLATIONS
