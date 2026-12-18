@@ -16,6 +16,7 @@ dependencies:
   - pip
   - pip:
     # replace the aqua-core release from conda-forge and aqua-diagnostics from PyPI with the local checkouts
-    - -e ../AQUA
-    - -e ../AQUA-diagnostics
-    - -e .[style,tests]
+    # editable_mode=compat: aqua-claima has no aqua/__init__.py, the default editable install would hide aqua-core
+    - -e ../AQUA --config-settings editable_mode=compat
+    - -e ../AQUA-diagnostics --config-settings editable_mode=compat
+    - -e .[style,tests] --config-settings editable_mode=compat

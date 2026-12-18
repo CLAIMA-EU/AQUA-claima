@@ -227,8 +227,11 @@ jobs:
         run: |
           python -m pip uninstall -y aqua-core aqua-diagnostics
           rm -rf "$(python -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])')/aqua"
-          python -m pip install -e "${GITHUB_WORKSPACE}/AQUA"
-          python -m pip install -e "${GITHUB_WORKSPACE}/AQUA-diagnostics"
+          # aqua-claima ships no aqua/__init__.py: with the default (finder based) editable installs it would be found as
+          # a namespace package before the editable aqua-core. The compat mode (.pth path) keeps aqua-core's package first.
+          for repo in AQUA AQUA-diagnostics AQUA-claima; do
+            python -m pip install -e "${GITHUB_WORKSPACE}/${repo}" --config-settings editable_mode=compat
+          done
 
       - name: Install aqua-claima, not editable (release mode)
         if: ${{ inputs.install-mode == 'release' }}
