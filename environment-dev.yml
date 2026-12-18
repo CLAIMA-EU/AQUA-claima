@@ -16,6 +16,6 @@ dependencies:
   - pip
   - pip:
     # replace the aqua-core release from conda-forge and aqua-diagnostics from PyPI with the local checkouts
-    - -e ../AQUA[fdb]
+    - -e ../AQUA
     - -e ../AQUA-diagnostics
     - -e .[style,tests]

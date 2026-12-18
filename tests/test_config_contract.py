@@ -16,7 +16,6 @@ KNOWN_DIAGNOSTIC_KEYS = {"biases", "gregory", "seasonalcycles", "timeseries"}
 
 YAML_FILES = sorted(glob.glob(os.path.join(CONFIG_ROOT, "**", "*.yaml"), recursive=True))
 JINJA_FILES = sorted(glob.glob(os.path.join(COLLECTIONS_DIR, "jinja", "**", "*.j2"), recursive=True))
-LEGACY_FILES = sorted(glob.glob(os.path.join(COLLECTIONS_DIR, "legacy", "**", "*.yaml"), recursive=True))
 KINDS = sorted(load_yaml(EXPERIMENT_KIND_CONFIG))
 
 
@@ -54,15 +53,6 @@ def test_jinja_collection_renders(template, kind):
     assert isinstance(rendered, dict) and rendered.get("diagnostics")
 
 
-def test_jinja_and_legacy_collections_match():
-    """Every collection exists in jinja and legacy form, with the same diagnostic keys."""
-    jinja = {os.path.splitext(os.path.relpath(p, os.path.join(COLLECTIONS_DIR, "jinja")))[0]: p for p in JINJA_FILES}
-    legacy = {os.path.splitext(os.path.relpath(p, os.path.join(COLLECTIONS_DIR, "legacy")))[0]: p for p in LEGACY_FILES}
-    assert jinja and set(jinja) == set(legacy)
-    for name, template in jinja.items():
-        assert set(_render(template, "default")["diagnostics"]) == set(load_yaml(legacy[name])["diagnostics"]), name
-
-
 def test_analysis_paths_exist():
     """Every ${AQUA_CONFIG} path of the analysis config points to a file of this repository once the project is set."""
     prefix = "${AQUA_CONFIG}/"
@@ -91,9 +81,9 @@ def test_cli_scripts_exist():
     assert not missing, f"cli aliases point to missing aqua-diagnostics scripts: {missing}"
 
 
-@pytest.mark.parametrize("path", LEGACY_FILES, ids=_relative)
-def test_collection_diagnostic_keys(path):
-    diagnostics = load_yaml(path)["diagnostics"]
+@pytest.mark.parametrize("template", JINJA_FILES, ids=_relative)
+def test_collection_diagnostic_keys(template):
+    diagnostics = _render(template, "default")["diagnostics"]
     assert set(diagnostics) <= KNOWN_DIAGNOSTIC_KEYS, (
         f"update KNOWN_DIAGNOSTIC_KEYS: {set(diagnostics) - KNOWN_DIAGNOSTIC_KEYS}"
     )

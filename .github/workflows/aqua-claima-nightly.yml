@@ -47,19 +47,10 @@ jobs:
         # 'environment' = released aqua-core and aqua-diagnostics, 'cross-check' = their main (or the requested refs)
         install-mode: ['environment', 'cross-check']
         os: ['ubuntu-latest', 'macos-latest']
-        include:
-          # The FDB container is the build environment on Linux
-          - os: ubuntu-latest
-            platform: ubuntu-latest
-            container: 'ghcr.io/destine-climate-dt/ubuntu26.04-fdb5.19.0-eccodes2.47.0-aqua:aqua-base-container'
-          - os: macos-latest
-            platform: macos-latest
-            container: ''
     name: AQUA-claima nightly (${{ matrix.os }}, ${{ matrix.install-mode }})
     uses: ./.github/workflows/aqua-claima-test-reusable.yml
     with:
-      platform: ${{ matrix.platform }}
-      container-image: ${{ matrix.container }}
+      platform: ${{ matrix.os }}
       python-version: '3.14'
       pytest-markers: 'claima'
       enable-coverage: false

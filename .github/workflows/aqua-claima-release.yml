@@ -67,8 +67,6 @@ jobs:
     uses: ./.github/workflows/aqua-claima-test-reusable.yml
     with:
       platform: ${{ matrix.platform }}
-      # Host runners, as a user installing from source (no container)
-      container-image: ''
       python-version: ${{ matrix.python-version }}
       pytest-markers: 'claima'
       enable-coverage: false

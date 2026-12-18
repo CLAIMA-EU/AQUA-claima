@@ -28,7 +28,7 @@ aqua analysis -p claima -c <catalog> -m <model> -e <exp> -s <source>
 ## Add a collection
 
 1. Add `aqua/claima/config/collections/jinja/<collection>/config-<collection>-<name>.j2`, with dates taken from the
-   experiment kinds (`{{ default.startdate }}`), and the same file with fixed dates in `collections/legacy/<collection>/`.
+   experiment kinds (`{{ default.startdate }}`).
 2. Add any new date key to every kind of `aqua/claima/config/analysis/claima-experiment-kind.yaml`.
 3. In `aqua/claima/config/analysis/config.aqua-analysis.yaml`, add the tool to `cli` if missing, the collection to
    `diagnostics` with `config: "${AQUA_CONFIG}/collections/${AQUA_PROJECT}/jinja/<collection>/<file>.j2"`, and the

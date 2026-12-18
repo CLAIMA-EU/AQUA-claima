@@ -17,14 +17,14 @@ before editing collections or the analysis config. The name "project" is provisi
 |---|---|
 | `aqua/claima/__init__.py` | `get_install_dirs()`: the plugin contract (`project`, `exclusive`, `shared`) |
 | `aqua/claima/config/analysis/` | `config.aqua-analysis.yaml` and `claima-experiment-kind.yaml`, installed in `~/.aqua/analysis/claima` |
-| `aqua/claima/config/collections/{jinja,legacy}/<collection>/` | Collection configs, installed in `~/.aqua/collections/claima` |
+| `aqua/claima/config/collections/jinja/<collection>/` | Collection configs, installed in `~/.aqua/collections/claima` |
 | `aqua/claima/config/grids/` | The claima layer of the grids, installed in `~/.aqua/grids/claima` and read while claima is active: an entry also defined in core or custom is an error (prefix `claima-`) |
 | `tests/` | Contract, install and analysis dry-run tests (marker `claima`) |
 
 ## Rules
 
 - Analysis configs refer to files with `${AQUA_CONFIG}/<folder>/${AQUA_PROJECT}/...`, never with a hard-coded project name
-- Every collection exists in `jinja/` (rendered with each kind of `claima-experiment-kind.yaml`) and `legacy/` (fixed dates)
+- Every collection is a `jinja/` template, rendered with each kind of `claima-experiment-kind.yaml`
 - A new tool key in a collection must be added to `KNOWN_DIAGNOSTIC_KEYS` in `tests/test_config_contract.py`
 - `catgen` is not shipped: it stays a flat aqua-core folder
 - Every test module has `pytestmark = pytest.mark.claima`; tests needing aqua-diagnostics or unreleased aqua-core verbs skip with a reason

@@ -14,11 +14,6 @@ on:
         required: false
         type: string
         default: 'ubuntu-latest'
-      container-image:
-        description: 'Container image to use (empty string = selected host runner, e.g. on macOS)'
-        required: false
-        type: string
-        default: 'ghcr.io/destine-climate-dt/ubuntu26.04-fdb5.19.0-eccodes2.47.0-aqua:aqua-base-container'
       pytest-markers:
         description: 'Pytest markers to run'
         required: false
@@ -103,13 +98,7 @@ jobs:
       group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}-${{ inputs.install-mode }}-${{ inputs.platform }}-py${{ inputs.python-version }}
       cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-    container:
-      # FDB container used as build environment on Linux, as in aqua-diagnostics
-      image: ${{ inputs.container-image }}
-      options: --user root
-
     env:
-      DEBIAN_FRONTEND: noninteractive
       GRID_DEFINITION_PATH: /tmp
       GITHUB_TOKEN: ${{ secrets.AQUA_GITHUB_PAT || github.token }}
       ARTIFACT_SUFFIX: ${{ inputs.install-mode }}-${{ inputs.platform }}-py${{ inputs.python-version }}
@@ -163,13 +152,8 @@ jobs:
       # ========================================
       # 2. INSTALL SYSTEM DEPENDENCIES
       # ========================================
-      - name: Install GH Actions dependencies
-        if: ${{ runner.os == 'Linux' }}
-        run: |
-          SUDO=$([ "$(id -u)" = "0" ] && echo "" || echo "sudo")
-          $SUDO apt-get update && $SUDO apt-get install -y curl git jq gpg
-
-      - name: Install GH Actions dependencies (macOS)
+      # Linux: plain ubuntu runner, everything else (eccodes, CDO, ...) comes from the conda environment or lock file
+      - name: Install system dependencies (macOS)
         if: ${{ runner.os == 'macOS' }}
         run: brew install wget cdo
 
@@ -243,7 +227,7 @@ jobs:
         run: |
           python -m pip uninstall -y aqua-core aqua-diagnostics
           rm -rf "$(python -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])')/aqua"
-          python -m pip install -e "${GITHUB_WORKSPACE}/AQUA[fdb]"
+          python -m pip install -e "${GITHUB_WORKSPACE}/AQUA"
           python -m pip install -e "${GITHUB_WORKSPACE}/AQUA-diagnostics"
 
       - name: Install aqua-claima, not editable (release mode)
