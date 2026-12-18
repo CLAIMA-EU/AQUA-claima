@@ -1,17 +1,12 @@
 """AQUA-claima: CLAIMA project configuration shipped as an aqua-core plugin."""
 
-from packaging.version import Version
-
 from .version import __version__
-
-# Minimum aqua-core version implementing the plugin contract v2.
-MIN_AQUA_CORE = "1.3.0"
 
 PLUGIN_CONTRACT = 2
 # project folders: installed in ~/.aqua/<dir>/claima; grids is read only while claima is the active project
 PROJECT_DIRECTORIES = ["analysis", "collections", "grids"]
 
-__all__ = ["__version__", "MIN_AQUA_CORE", "get_install_dirs"]
+__all__ = ["__version__", "get_install_dirs"]
 
 
 def get_install_dirs():
@@ -20,13 +15,6 @@ def get_install_dirs():
     Paths are relative to ``aqua/claima/config``. The ``project`` folders are copied into
     ``~/.aqua/<dir>/claima``; ``grids`` is the claima layer of the grids, read next to the
     ``core`` and ``custom`` layers while claima is the active project.
-
-    Raises:
-        RuntimeError: if the installed aqua-core is older than ``MIN_AQUA_CORE``.
+    The minimum versions of aqua-core and aqua-diagnostics are the pins of ``pyproject.toml``.
     """
-    from aqua.core import __version__ as core_version
-
-    if Version(core_version) < Version(MIN_AQUA_CORE):
-        raise RuntimeError(f"aqua-claima requires aqua-core>={MIN_AQUA_CORE}, please update aqua-core")
-
     return {"contract": PLUGIN_CONTRACT, "project": list(PROJECT_DIRECTORIES)}

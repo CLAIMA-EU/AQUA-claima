@@ -5,21 +5,14 @@ from pathlib import Path
 import pytest
 
 import aqua.claima
-from aqua.claima import MIN_AQUA_CORE, get_install_dirs
+from aqua.claima import get_install_dirs
+from aqua.core.console.components import validate_install_dirs
 
 pytestmark = pytest.mark.claima
 
 CONFIG_ROOT = Path(aqua.claima.__file__).parent / "config"
 
-EXPECTED = {"contract": 2, "project": ["analysis", "collections", "grids"]}
-
-
-@pytest.fixture
-def recent_core(monkeypatch):
-    """Pretend aqua-core is recent enough, independently of the installed version."""
-    import aqua.core
-
-    monkeypatch.setattr(aqua.core, "__version__", MIN_AQUA_CORE)
+PROJECT_DIRS = ["analysis", "collections", "grids"]
 
 
 def test_namespace():
@@ -39,22 +32,14 @@ def test_namespace_diagnostics():
     assert diagnostics.__version__ and aqua.core.__version__ and aqua.claima.__version__
 
 
-def test_contract_shape(recent_core):
-    assert get_install_dirs() == EXPECTED
+def test_contract_accepted_by_core():
+    """The validator of aqua-core accepts the contract: claima declares project folders only."""
+    dirs = validate_install_dirs("claima", get_install_dirs())
+    assert dirs == {"project": PROJECT_DIRS, "exclusive": [], "shared": []}
 
 
-def test_old_core_rejected(monkeypatch):
-    import aqua.core
-
-    monkeypatch.setattr(aqua.core, "__version__", "1.2.3")
-    with pytest.raises(RuntimeError, match=f"aqua-claima requires aqua-core>={MIN_AQUA_CORE}"):
-        get_install_dirs()
-
-
-def test_listed_dirs_exist(recent_core):
-    dirs = get_install_dirs()
-    for key in ("project", "exclusive", "shared"):
-        for name in dirs.get(key, []):
-            path = CONFIG_ROOT / name
-            assert path.is_dir(), f"{key}: {path} missing"
-            assert any(path.iterdir()), f"{key}: {path} is empty"
+def test_project_dirs_exist():
+    for name in get_install_dirs()["project"]:
+        path = CONFIG_ROOT / name
+        assert path.is_dir(), f"project: {path} missing"
+        assert any(path.iterdir()), f"project: {path} is empty"
