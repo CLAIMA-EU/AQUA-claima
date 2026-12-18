@@ -1,6 +1,6 @@
 name: AQUA-claima tests
 # Adapted from aqua-diagnostics.yml. Runs on PRs labelled 'run tests', 'ready for review' or 'ready to merge',
-# on Dependabot PRs, on push to main, or manually (with a chosen install mode and refs).
+# on push to main, or manually (with a chosen install mode and refs).
 # The default mode is 'local' (conda-linux-64.lock); the manual run can also use 'cross-check' with chosen refs.
 
 on:
@@ -34,14 +34,13 @@ permissions:
 jobs:
   aqua-claima-tests:
     # Non-PR events always run. On PRs:
-    #  - opened/synchronize/reopened: run if the PR is from Dependabot or has one of the test labels
+    #  - opened/synchronize/reopened: run if the PR has one of the test labels
     #  - labeled: run only if the label just added is one of the test labels, so that adding
     #    an unrelated label does not restart (and cancel) tests already running
     if: >-
       github.event_name == 'workflow_dispatch' ||
       github.event_name == 'push' ||
       (github.event.action != 'labeled' && (
-        github.event.pull_request.user.login == 'dependabot[bot]' ||
         contains(format('|{0}', join(github.event.pull_request.labels.*.name, '|')), '|run tests') ||
         contains(format('|{0}', join(github.event.pull_request.labels.*.name, '|')), '|ready for review') ||
         contains(format('|{0}', join(github.event.pull_request.labels.*.name, '|')), '|ready to merge'))) ||
