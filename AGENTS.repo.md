@@ -9,7 +9,7 @@ matters; this file contains claima-specific instructions.
 ([DestinE-Climate-DT/AQUA](https://github.com/DestinE-Climate-DT/AQUA)) and aqua-diagnostics
 ([DestinE-Climate-DT/AQUA-diagnostics](https://github.com/DestinE-Climate-DT/AQUA-diagnostics)).
 Diagnostics code, collection schema and `aqua analysis` rules live there: read aqua-diagnostics' `AGENTS.repo.md`
-before editing collections or the analysis config. The name "project" is provisional.
+before editing collections or the analysis config.
 
 ## Repository Map
 
@@ -25,7 +25,6 @@ before editing collections or the analysis config. The name "project" is provisi
 
 - Analysis configs refer to files with `${AQUA_CONFIG}/<folder>/${AQUA_PROJECT}/...`, never with a hard-coded project name
 - Every collection is a `jinja/` template, rendered with each kind of `claima-experiment-kind.yaml`
-- A new tool key in a collection must be added to `KNOWN_DIAGNOSTIC_KEYS` in `tests/test_config_contract.py`
 - `catgen` is not shipped: it stays a flat aqua-core folder
 - Every test module has `pytestmark = pytest.mark.claima`; tests needing aqua-diagnostics or unreleased aqua-core verbs skip with a reason
 - Every PR adds one short line under `## [Unreleased]` in `CHANGELOG.md`, citing the PR

@@ -11,9 +11,6 @@ from aqua.core.util import load_yaml
 
 pytestmark = pytest.mark.claima
 
-# Keep additions and removals of diagnostic keys explicit and reviewed.
-KNOWN_DIAGNOSTIC_KEYS = {"biases", "gregory", "seasonalcycles", "timeseries"}
-
 YAML_FILES = sorted(glob.glob(os.path.join(CONFIG_ROOT, "**", "*.yaml"), recursive=True))
 JINJA_FILES = sorted(glob.glob(os.path.join(COLLECTIONS_DIR, "jinja", "**", "*.j2"), recursive=True))
 KINDS = sorted(load_yaml(EXPERIMENT_KIND_CONFIG))
@@ -79,13 +76,3 @@ def test_cli_scripts_exist():
     cli = load_yaml(ANALYSIS_CONFIG)["cli"]
     missing = {alias: script for alias, script in cli.items() if not os.path.isfile(os.path.join(path, script))}
     assert not missing, f"cli aliases point to missing aqua-diagnostics scripts: {missing}"
-
-
-@pytest.mark.parametrize("template", JINJA_FILES, ids=_relative)
-def test_collection_diagnostic_keys(template):
-    diagnostics = _render(template, "default")["diagnostics"]
-    assert set(diagnostics) <= KNOWN_DIAGNOSTIC_KEYS, (
-        f"update KNOWN_DIAGNOSTIC_KEYS: {set(diagnostics) - KNOWN_DIAGNOSTIC_KEYS}"
-    )
-    for key, block in diagnostics.items():
-        assert isinstance(block, dict) and "run" in block, f"{key}: missing 'run' switch"

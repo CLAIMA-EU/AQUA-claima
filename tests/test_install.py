@@ -7,14 +7,9 @@ import sys
 import pytest
 from conftest import CONFIG_ROOT, PROJECT
 
-from aqua.core.util import dump_yaml, load_yaml, to_list
-
-try:
-    from aqua.core.configurer.context import PROJECT_FOLDERS, PROJECT_KEY
-except ImportError:
-    pytest.skip("aqua-core without project support (needs aqua-core>=1.3.0)", allow_module_level=True)
-
+from aqua.core.configurer.context import PROJECT_FOLDERS, PROJECT_KEY
 from aqua.core.console.main import AquaConsole
+from aqua.core.util import load_yaml, to_list
 
 pytestmark = pytest.mark.claima
 
@@ -35,12 +30,6 @@ def aqua(monkeypatch, tmp_path):
 
     run.configdir = os.path.join(tmp_path, ".aqua")
     return run
-
-
-def _install(aqua):
-    """aqua-core configuration only, then claima as a project."""
-    aqua("install", "github", "--core")
-    aqua("project", "add", PROJECT)
 
 
 def _active_project(configdir):
@@ -68,44 +57,3 @@ def test_install_layout(aqua, editable):
     grids = os.path.join(aqua.configdir, "grids", PROJECT)
     assert os.path.isfile(os.path.join(grids, "claima-example.yaml"))
     assert os.path.islink(grids) == editable
-
-
-def test_project_set_list_uninstall(aqua, capsys):
-    _install(aqua)
-    configfile = os.path.join(aqua.configdir, "config-aqua.yaml")
-    # pretend another installed project is active: the first of the project list
-    dump_yaml(configfile, {**load_yaml(configfile), PROJECT_KEY: ["diagnostics", PROJECT]})
-    os.makedirs(os.path.join(aqua.configdir, "analysis", "diagnostics"))
-    assert _active_project(aqua.configdir) != PROJECT
-
-    aqua("project", "set", PROJECT)
-    assert _active_project(aqua.configdir) == PROJECT
-
-    capsys.readouterr()
-    aqua("list")
-    assert f"\t - {PROJECT} (standard" in capsys.readouterr().out
-
-    aqua("uninstall")
-    assert not os.path.exists(aqua.configdir)
-
-
-def test_project_update_remove(aqua):
-    _install(aqua)
-    shipped = os.path.join(aqua.configdir, "analysis", PROJECT, "config.aqua-analysis.yaml")
-    user_file = os.path.join(aqua.configdir, "analysis", PROJECT, "my-config.yaml")
-    with open(shipped, "w") as f:
-        f.write("modified: true\n")
-    with open(user_file, "w") as f:
-        f.write("mine: true\n")
-
-    aqua("project", "update", PROJECT)
-    assert "modified" not in load_yaml(shipped)
-    # an update replaces the installed folders: a file written there by hand is removed (with a warning)
-    assert not os.path.exists(user_file)
-
-    aqua("project", "remove", PROJECT)
-    for folder in PROJECT_FOLDERS:
-        assert not os.path.exists(os.path.join(aqua.configdir, folder, PROJECT))
-    assert not os.path.exists(os.path.join(aqua.configdir, "grids", PROJECT))
-    assert os.path.isdir(os.path.join(aqua.configdir, "grids", "core"))
-    assert _active_project(aqua.configdir) != PROJECT

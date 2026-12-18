@@ -20,7 +20,7 @@ mamba env create -f environment.yml          # or environment-dev.yml, with ../A
 aqua install <machine>                       # aqua-core and the diagnostics project (-c: aqua-core only)
 aqua project add claima                  # add claima and make it the active project (-e <path>: editable)
 aqua project set claima                      # switch back to claima later, e.g. after `aqua project set diagnostics`
-aqua analysis -p claima -c <catalog> -m <model> -e <exp> -s <source>
+AQUA_PROJECT=claima aqua analysis -c <catalog> -m <model> -e <exp> -s <source>
 ```
 
 `aqua list` shows the installed projects and the active one; `aqua project update claima` refreshes the installed files.
@@ -33,7 +33,7 @@ aqua analysis -p claima -c <catalog> -m <model> -e <exp> -s <source>
 3. In `aqua/claima/config/analysis/config.aqua-analysis.yaml`, add the tool to `cli` if missing, the collection to
    `diagnostics` with `config: "${AQUA_CONFIG}/collections/${AQUA_PROJECT}/jinja/<collection>/<file>.j2"`, and the
    collection to a `run` group.
-4. Add new tool keys to `KNOWN_DIAGNOSTIC_KEYS` in `tests/test_config_contract.py` and run the tests.
+4. Run the tests.
 
 ## Tests
 
