@@ -1,0 +1,94 @@
+name: AQUA-claima release
+# What a user gets when installing aqua-claima from a clone:
+# - package: the sdist and the wheel build, pass twine and ship every configuration file of the plugin;
+# - tests: platform x Python matrix starting from environment-pypi.yml (released aqua-core from conda-forge),
+#   installing the released aqua-diagnostics from PyPI and the checkout with a plain (not editable) pip install.
+# Runs weekly, manually, and on PRs whose label starts with 'release' (e.g. 'release :sailboat:').
+# When the scheduled or manual run fails, an issue listing the broken tests is opened (or updated).
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+  workflow_dispatch:
+  schedule:
+    - cron: "0 7 * * 1" # run every Monday at 7AM UTC, one hour after the aqua-diagnostics release tests
+
+permissions:
+  contents: read
+
+jobs:
+  aqua-claima-package:
+    # Non-PR events (listed first) always run. On PRs: only with the 'release' label (see the tests job)
+    if: >-
+      github.event_name != 'pull_request' ||
+      (github.event.action != 'labeled' &&
+        contains(format('|{0}', join(github.event.pull_request.labels.*.name, '|')), '|release')) ||
+      (github.event.action == 'labeled' &&
+        startsWith(github.event.label.name, 'release'))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - name: Build sdist and wheel
+        run: |
+          pip install build twine
+          python -m build
+          twine check dist/*
+      - name: Check that the wheel ships the plugin configuration
+        run: |
+          WHEEL=$(ls dist/*.whl)
+          unzip -l "$WHEEL"
+          # one file per project folder listed by get_install_dirs(), and the version module
+          for f in claima/config/analysis/config.aqua-analysis.yaml \
+                   claima/config/collections/jinja/atmosphere2d/config-atmosphere2d-era5.j2 \
+                   claima/version.py; do
+            unzip -l "$WHEEL" | grep -q "aqua/$f" || { echo "::error::$f missing from the wheel"; exit 1; }
+          done
+          unzip -l "$WHEEL" | grep -q "aqua/claima/config/grids/.*\.yaml" || { echo "::error::no grid in the wheel"; exit 1; }
+
+  aqua-claima-release-tests:
+    # Same condition as above: non-PR events always run, PRs only with the 'release' label
+    if: >-
+      github.event_name != 'pull_request' ||
+      (github.event.action != 'labeled' &&
+        contains(format('|{0}', join(github.event.pull_request.labels.*.name, '|')), '|release')) ||
+      (github.event.action == 'labeled' &&
+        startsWith(github.event.label.name, 'release'))
+    strategy:
+      fail-fast: false
+      # Cap on the total number of jobs running at once (platform x Python), to leave runners free for other workflows
+      max-parallel: 6
+      matrix:
+        platform: [ubuntu-latest, macos-latest]
+        python-version: ['3.12', '3.13', '3.14']
+    name: AQUA-claima release (${{ matrix.platform }}, py${{ matrix.python-version }})
+    uses: ./.github/workflows/aqua-claima-test-reusable.yml
+    with:
+      platform: ${{ matrix.platform }}
+      python-version: ${{ matrix.python-version }}
+      pytest-markers: 'claima'
+      enable-coverage: false
+      install-mode: 'release'
+      # test-data-source: 'auto'
+    secrets:
+      AQUA_GITHUB_PAT: ${{ secrets.AQUA_GITHUB_PAT }}
+      # AQUA_DVC_PAT: ${{ secrets.AQUA_DVC_PAT }}
+      # AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      # AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      # POLYTOPE_KEY: ${{ secrets.POLYTOPE_KEY }}
+      CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+      # AQUA_DVC_PEM: ${{ secrets.AQUA_DVC_PEM }}
+
+  report-failure:
+    needs: [aqua-claima-package, aqua-claima-release-tests]
+    if: ${{ always() && (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule') && (contains(needs.*.result, 'failure') || (needs.aqua-claima-package.result == 'success' && needs.aqua-claima-release-tests.result == 'success')) }}
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    uses: DestinE-Climate-DT/AQUA/.github/workflows/report-failure-reusable.yml@main
+    with:
+      test-name: Release
+      result: ${{ contains(needs.*.result, 'failure') && 'failure' || 'success' }}
